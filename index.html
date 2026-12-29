@@ -276,6 +276,18 @@
   </div>
 </div>
 
+<div id="finModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-h">
+      <h3>Treino completo</h3>
+      <button class="icon-btn" id="fm-x" style="width:30px;height:30px" aria-label="Fechar">✕</button>
+    </div>
+    <p class="msub" id="fm-sub"></p>
+    <button class="btn-main" id="fm-yes" style="margin-top:4px">Finalizar treino agora</button>
+    <button class="btn-sub" id="fm-no">Continuar (fazer + séries)</button>
+  </div>
+</div>
+
 <div class="tabbar"><nav id="tabs"></nav></div>
 <div id="toast"></div>
 
@@ -683,15 +695,52 @@ $("app").addEventListener("change", ev=>{
   rd.readAsText(f);
 });
 
+/* ---------- finalizar treino ---------- */
+function finishWorkout(t, skipConfirm){
+  const c = cur(t), T = TREINOS[t];
+  const ex = T.ex.map(e=>{
+    const ce = c.ex[e.n], ae = ce.sub || e;
+    return {n:ae.n, sets:ce.sets.filter(s=>s.ok).map(s=>({kg:ae.bw?"":s.kg, r:s.r}))};
+  });
+  const n = ex.reduce((a,e)=>a+e.sets.length,0);
+  if(!n){ alert("Marque pelo menos uma série antes de finalizar."); return; }
+  if(!skipConfirm && !confirm(`Finalizar ${T.titulo} com ${n} séries?`)) return;
+  const dur = c.start ? Math.max(1, Math.round((Date.now()-c.start)/60000)) : null;
+  S.hist.push({id:Date.now(), t, date:new Date().toISOString(), dur: dur && dur < 300 ? dur : null, ex});
+  delete S.cur[t]; stopTimer(); save(); render(); window.scrollTo({top:0});
+  toast("Sessão registrada");
+}
+function openFinModal(t){
+  const c = cur(t), T = TREINOS[t];
+  const total = T.ex.reduce((a,e)=>a+c.ex[e.n].sets.length,0);
+  $("fm-sub").textContent = `Você concluiu todas as ${total} séries do ${T.titulo}. Deseja salvar e finalizar agora?`;
+  $("finModal").classList.remove("hidden");
+}
+function closeFinModal(){ $("finModal").classList.add("hidden"); }
+$("fm-x").addEventListener("click", closeFinModal);
+$("fm-no").addEventListener("click", closeFinModal);
+$("finModal").addEventListener("click", ev=>{ if(ev.target.id==="finModal") closeFinModal(); });
+$("fm-yes").addEventListener("click", ()=>{ closeFinModal(); finishWorkout(S.tab, true); });
+
 $("app").addEventListener("click", ev=>{
   const b = ev.target.closest("[data-act]"); if(!b) return;
   const act = b.dataset.act, t = S.tab;
   if(act==="swap"){ openSwapModal(b.dataset.n); }
   else if(act==="unswap"){ swapSlot = b.dataset.n; applySwap(null); }
   else if(act==="chk"){
-    const c = cur(t), s = c.ex[b.dataset.n].sets[+b.dataset.k];
+    const c = cur(t), T = TREINOS[t], s = c.ex[b.dataset.n].sets[+b.dataset.k];
     s.ok = !s.ok;
-    if(s.ok){ if(!c.start) c.start = Date.now(); if(S.rest) startTimer(S.rest); }
+    const allDone = T.ex.every(e=>c.ex[e.n].sets.length && c.ex[e.n].sets.every(x=>x.ok));
+    if(s.ok){
+      if(!c.start) c.start = Date.now();
+      if(allDone){
+        stopTimer();
+        save(); render();
+        openFinModal(t);
+        return;
+      }
+      if(S.rest) startTimer(S.rest);
+    }
     save(); render();
   }
   else if(act==="add"){
@@ -705,21 +754,10 @@ $("app").addEventListener("click", ev=>{
   else if(act==="notif"){ requestNotif(); }
   else if(act==="reset"){
     if(!confirm("Limpar marcações deste treino?")) return;
-    const c = cur(t); Object.values(c.ex).forEach(e=>e.sets.forEach(s=>s.ok=false)); c.start=null; save(); render();
+    const c = cur(t); Object.values(c.ex).forEach(e=>e.sets.forEach(s=>s.ok=false)); c.start=null; stopTimer(); save(); render();
   }
   else if(act==="fin"){
-    const c = cur(t), T = TREINOS[t];
-    const ex = T.ex.map(e=>{
-      const ce = c.ex[e.n], ae = ce.sub || e;
-      return {n:ae.n, sets:ce.sets.filter(s=>s.ok).map(s=>({kg:ae.bw?"":s.kg, r:s.r}))};
-    });
-    const n = ex.reduce((a,e)=>a+e.sets.length,0);
-    if(!n){ alert("Marque pelo menos uma série antes de finalizar."); return; }
-    if(!confirm(`Finalizar ${T.titulo} com ${n} séries?`)) return;
-    const dur = c.start ? Math.max(1, Math.round((Date.now()-c.start)/60000)) : null;
-    S.hist.push({id:Date.now(), t, date:new Date().toISOString(), dur: dur && dur < 300 ? dur : null, ex});
-    delete S.cur[t]; stopTimer(); save(); render(); window.scrollTo({top:0});
-    toast("Sessão registrada");
+    finishWorkout(t, false);
   }
   else if(act==="del"){
     if(!confirm("Excluir este registro do histórico?")) return;
