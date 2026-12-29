@@ -391,13 +391,13 @@ const TREINOS = {
     ]}
   ]}
 };
-const ORDER = ["A","B","C"];
+const ORDER = ["C","A","B"];
 const KEY = "meus-treinos-v1";
 
 let S = load();
 function load(){
   try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.cur && s.hist) return s; }catch(e){}
-  return {cur:{}, hist:[], rest:90, tab:"A", theme:"dark"};
+  return {cur:{}, hist:[], rest:90, tab:"C", theme:"dark"};
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
 if(!S.theme) S.theme = "dark";
@@ -445,7 +445,7 @@ function fmtSet(s){
   return "—";
 }
 function nextTreino(){
-  if(!S.hist.length) return "A";
+  if(!S.hist.length) return "C";
   const l = S.hist[S.hist.length-1].t;
   return ORDER[(ORDER.indexOf(l)+1)%ORDER.length];
 }
