@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treinos">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Treinos</title>
+<style>
+  :root{
+    --bg:#090a0d; --card:#13151b; --card2:#1a1d26; --line:rgba(255,255,255,.075);
+    --line2:rgba(255,255,255,.12); --txt:#f4f6fa; --muted:#7f8899;
+    --ok:#10b981; --c:#3b82f6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",system-ui,sans-serif;
+    font-size:15px;-webkit-font-smoothing:antialiased}
+  body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  button,input{font-family:inherit}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:15;background:rgba(9,10,13,.82);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 18px 12px}
+  .hbar{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(145deg,color-mix(in srgb,var(--c) 30%,var(--card2)),var(--card));
+    border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));color:var(--c)}
+  .brand h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em}
+  .pill{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--card);
+    border:1px solid var(--line);padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+  .pill i{width:6px;height:6px;border-radius:50%;background:var(--c);display:block}
+
+  /* Main */
+  main{padding:16px 16px 24px;max-width:560px;margin:0 auto}
+
+  /* Hero */
+  .hero{position:relative;overflow:hidden;padding:20px;border-radius:22px;
+    background:radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,var(--c) 24%,transparent),transparent 62%),var(--card);
+    border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 32px rgba(0,0,0,.35)}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .hero .eyebrow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .hero h2{margin:4px 0 0;font-size:26px;font-weight:800;letter-spacing:-.03em}
+  .hero .sub{margin:4px 0 0;font-size:13.5px;color:#b8c0ce}
+  .hero .meta{margin:12px 0 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .ring{flex:0 0 64px;height:64px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.08) 0)}
+  .ring span{width:52px;height:52px;border-radius:50%;background:var(--card);display:grid;place-items:center;
+    font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .prog{height:4px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;margin-top:16px}
+  .prog i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+
+  /* Exercise Card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);transition:border-color .2s,background .2s}
+  .card.done{border-color:color-mix(in srgb,var(--ok) 40%,var(--line));
+    background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 7%,var(--card)),var(--card))}
+  .ch{display:flex;gap:12px;align-items:flex-start}
+  .num{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:800;
+    background:color-mix(in srgb,var(--c) 16%,var(--card2));color:var(--c);
+    border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+  .card.done .num{background:var(--ok);color:#041f15;border-color:var(--ok)}
+  .ch-body{flex:1;min-width:0}
+  .ch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .swap-btn{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);color:var(--muted);
+    border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+  .swap-btn:active{color:var(--txt);border-color:var(--c)}
+  .sub-tag{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:600;
+    color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.25);padding:2px 8px;border-radius:7px}
+  .sub-tag button{background:transparent;border:0;color:#fde68a;font-size:11px;font-weight:700;padding:0;text-decoration:underline;cursor:pointer}
+  .ch h3{margin:1px 0 3px;font-size:16px;font-weight:700;letter-spacing:-.015em;line-height:1.25}
+  .ch h3 small{color:var(--muted);font-weight:500;font-size:12.5px}
+  .ch p{margin:3px 0 0;font-size:13px;color:#9aa3b2;line-height:1.4}
+  .ch .foco{color:#cbd2de}
+  .ch .foco b{color:var(--c);font-weight:600}
+
+  .last{margin:12px 0 0;font-size:12px;color:#9ca5b5;background:var(--card2);
+    border:1px solid var(--line);padding:8px 11px;border-radius:11px;display:flex;align-items:center;gap:7px}
+  .last svg{flex:0 0 14px;color:var(--c)}
+
+  /* Sets table */
+  .sets{margin-top:13px}
+  .sh,.row{display:grid;grid-template-columns:36px 1fr 1fr 44px;gap:8px;align-items:center}
+  .sets.bw .sh,.sets.bw .row{grid-template-columns:36px 1fr 44px}
+  .sh{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;padding:0 2px 5px}
+  .sh span:nth-child(2),.sh span:nth-child(3){text-align:center}
+  .row{margin-top:7px}
+  .sn{font-size:13px;font-weight:700;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+  .row input{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;
+    padding:10px 6px;font-size:16px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;outline:none;transition:.15s}
+  .row input::placeholder{color:#495163}
+  .row input:focus{border-color:var(--c);background:#1e222e}
+  .chk{height:42px;width:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);
+    color:var(--muted);display:grid;place-items:center;transition:.15s;cursor:pointer}
+  .row.ok .chk{background:var(--ok);border-color:var(--ok);color:#041f15}
+  .row.ok input{border-color:color-mix(in srgb,var(--ok) 38%,transparent);background:color-mix(in srgb,var(--ok) 7%,var(--card2))}
+
+  .sa{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+  .sa button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:11px;
+    padding:8px;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+  .sa button:active{background:var(--card2);color:var(--txt)}
+
+  /* Rest selector */
+  .rest{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+  .rest-h{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:10px}
+  .rest-h .rhl{display:inline-flex;align-items:center;gap:7px}
+  .notif-btn{margin-top:10px;width:100%;background:var(--card2);border:1px solid var(--line);color:#cbd2de;
+    border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+  .notif-btn.on{border-color:color-mix(in srgb,var(--ok) 40%,var(--line));color:#6ee7b7;background:rgba(16,185,129,.08)}
+  .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .chip{background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:10px;
+    padding:9px 0;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;transition:.15s}
+  .chip.on{background:var(--c);border-color:var(--c);color:#fff}
+
+  /* Primary & secondary actions */
+  .primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;padding:15px;
+    border:0;border-radius:15px;background:var(--c);color:#fff;font-size:15.5px;font-weight:700;letter-spacing:-.01em;
+    box-shadow:0 10px 24px color-mix(in srgb,var(--c) 32%,transparent);cursor:pointer}
+  .ghost{display:block;width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:13px;
+    background:transparent;color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer}
+
+  /* History */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+  .stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .stat small{color:var(--muted);font-size:11.5px;font-weight:500}
+  .sec-t{margin:22px 0 8px;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  details.h{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:9px;padding:14px 15px;
+    position:relative;overflow:hidden}
+  details.h::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--hc)}
+  details.h summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  details.h summary::-webkit-details-marker{display:none}
+  details.h summary b{font-size:15px;font-weight:700}
+  details.h summary small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+  .hx{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+  .hx div{padding:6px 0;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.03)}
+  .hx div:last-child{border:0}
+  .hx div span:last-child{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .del{margin-top:10px;background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25);color:#fb7185;
+    border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .tools button,.tools label{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--card);
+    border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:12px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .empty{color:var(--muted);text-align:center;padding:32px 16px;font-size:14px;line-height:1.5;
+    background:var(--card);border:1px solid var(--line);border-radius:18px}
+
+  /* Floating Timer */
+  #timer{position:fixed;left:14px;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;max-width:532px;margin:0 auto;
+    background:rgba(24,27,36,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid var(--line2);border-radius:18px;padding:10px 12px 12px;overflow:hidden;
+    box-shadow:0 16px 40px rgba(0,0,0,.55);transition:border-color .2s,background .2s}
+  #timer.hidden{display:none}
+  #timer.alert{border-color:var(--ok);background:rgba(16,185,129,.22);animation:tpulse .6s ease-in-out 3}
+  @keyframes tpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+  .trow{display:flex;align-items:center;gap:8px}
+  #timer .lbl{flex:1;padding-left:4px}
+  #timer .lbl small{display:block;color:var(--c);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+  #timer.alert .lbl small{color:#6ee7b7}
+  #timer .lbl b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  #timer .lbl b.warn{color:#fbbf24}
+  #timer button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:11px;
+    padding:9px 11px;font-size:13px;font-weight:700;cursor:pointer}
+  .tbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.07)}
+  .tbar i{display:block;height:100%;background:var(--c);transition:width .25s linear}
+  #timer.alert .tbar i{background:var(--ok)}
+
+  /* Native iOS Bottom Tab Bar */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(13,15,20,.88);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--line);
+    padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+  .tabbar nav{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .tabbar button{position:relative;background:transparent;border:0;color:var(--muted);padding:6px 2px 4px;
+    border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:.15s}
+  .tabbar button.on{color:var(--tc)}
+  .tabbar button .ico{width:22px;height:22px;display:grid;place-items:center}
+  .tabbar button .tl{font-size:10.5px;font-weight:600;letter-spacing:.01em}
+  .tabbar button .td{font-size:9.5px;color:#5f6778}
+  .tabbar button .dot{position:absolute;top:4px;right:calc(50% - 16px);width:7px;height:7px;border-radius:50%;
+    background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.8)}
+
+  /* Swap Modal */
+  .modal-bg{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);
+    display:flex;align-items:flex-end;justify-content:center;padding:12px}
+  .modal-bg.hidden{display:none}
+  .modal{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line2);border-radius:22px;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:82vh;overflow-y:auto}
+  .modal h3{margin:0 0 4px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .modal .msub{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+  .ibtn{background:transparent;border:0;color:var(--muted);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer;font-size:16px}
+  .sub-list{display:grid;gap:7px}
+  .sub-opt{width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:13px;padding:12px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+  .sub-opt:active,.sub-opt.cur{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card2))}
+  .sub-opt b{font-size:14.5px;font-weight:600;display:block}
+  .sub-opt small{font-size:11.5px;color:var(--muted)}
+  .sub-custom{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .sub-custom input[type="text"]{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:12px;padding:11px;font-size:14.5px;outline:none}
+  .sub-custom input[type="text"]:focus{border-color:var(--c)}
+  .sub-chk{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:#cbd2de}
+
+  /* Toast */
+  #toast{position:fixed;left:50%;top:calc(68px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-14px);opacity:0;
+    background:#f4f6fa;color:#090a0d;padding:9px 16px;border-radius:999px;font-weight:700;font-size:13.5px;
+    box-shadow:0 10px 28px rgba(0,0,0,.45);transition:.22s;z-index:40;pointer-events:none;white-space:nowrap}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M6 20V4"/><path d="M18 20V4"/><path d="M3 16V8"/><path d="M21 16V8"/></svg>
+      </div>
+      <h1>Treinos</h1>
+    </div>
+    <div id="hpill" class="pill"><i></i><span></span></div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div id="timer" class="hidden">
+  <div class="trow">
+    <div class="lbl"><small id="tlbl">Descanso · tela ativa</small><b id="tleft">0:00</b></div>
+    <button data-t="-15">-15s</button>
+    <button data-t="15">+15s</button>
+    <button data-t="x" aria-label="Fechar">✕</button>
+  </div>
+  <div class="tbar"><i id="tprog" style="width:100%"></i></div>
+</div>
+
+<div id="swapModal" class="modal-bg hidden">
+  <div class="modal">
+    <h3>Trocar exercício <button class="ibtn" id="sm-x" aria-label="Fechar">✕</button></h3>
+    <p class="msub" id="sm-sub"></p>
+    <div id="sm-list" class="sub-list"></div>
+    <div class="sub-custom">
+      <input type="text" id="sm-custom" placeholder="Ou digite outro exercício...">
+      <label class="sub-chk"><input type="checkbox" id="sm-kg" checked> Usa carga (kg)</label>
+      <button class="primary" id="sm-apply" style="margin-top:10px;padding:12px">Usar exercício digitado</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabbar"><nav id="tabs"></nav></div>
+<div id="toast"></div>
+
+<script>
+const IC = {
+  check: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  hist:  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`,
+  clock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  plus:  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  minus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  swap:  `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+  bell:  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+  dl:    `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  ul:    `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+  tabA:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M6 20V4"/><path d="M18 20V4"/></svg>`,
+  tabB:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  tabC:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>`,
+  tabH:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+};
+
+const TREINOS = {
+  A:{titulo:"Treino A", short:"Costas", sub:"Costas · Bíceps · Abdômen", cor:"#3b82f6", ico:IC.tabA, ex:[
+    {n:"Barra Fixa", v:"Pronada/Supinada", bw:1, d:"Puxar o corpo para cima.", f:"Largura das costas.", subs:[
+      {n:"Puxada Alta Triângulo"},
+      {n:"Puxada Alta Aberta"},
+      {n:"Puxada Alta Supinada"},
+      {n:"Graviton (Barra Assistida)"}
+    ]},
+    {n:"Remada Baixa", d:"Puxar o cabo na altura do umbigo.", f:"Espessura e miolo das costas.", subs:[
+      {n:"Remada Máquina (Articulada)"},
+      {n:"Remada Unilateral (Serrote)", kl:"kg/halter"},
+      {n:"Remada Curvada (Barra)"},
+      {n:"Remada Cavalinho"}
+    ]},
+    {n:"Face Pull na Polia", d:"Puxar a corda na altura dos olhos.", f:"Blindar ombros e abrir a postura.", subs:[
+      {n:"Crucifixo Inverso (Máquina)"},
+      {n:"Crucifixo Inverso (Halteres)", kl:"kg/halter"},
+      {n:"Remada Alta com Corda"}
+    ]},
+    {n:"Rosca Direta", d:"Movimento clássico e pesado.", f:"Força bruta no bíceps.", subs:[
+      {n:"Rosca Direta (Barra W)"},
+      {n:"Rosca Alternada (Halteres)", kl:"kg/halter"},
+      {n:"Rosca na Polia Baixa"},
+      {n:"Rosca Martelo (Halteres)", kl:"kg/halter"}
+    ]},
+    {n:"Abdominal na Máquina", d:"Esmagar o peso dobrando o tronco.", f:"Abdômen de aço com sobrecarga.", subs:[
+      {n:"Abdominal na Polia (Corda)"},
+      {n:"Abdominal Supra com Anilha"},
+      {n:"Prancha Isométrica", bw:1, rl:"Seg"}
+    ]},
+    {n:"Abdominal Infra", bw:1, d:"Elevar as pernas (deitado ou pendurado).", f:"Parede inferior do abdômen.", subs:[
+      {n:"Elevação de Pernas nas Paralelas", bw:1},
+      {n:"Abdominal Infra no Banco Declinado", bw:1},
+      {n:"Abdominal Bicicleta", bw:1}
+    ]}
+  ]},
+  B:{titulo:"Treino B", short:"Peito", sub:"Peito · Ombros · Tríceps", cor:"#f97316", ico:IC.tabB, ex:[
+    {n:"Supino Reto", v:"Barra ou Halteres", d:"Empurrar pesado.", f:"Força bruta e volume geral no peitoral.", subs:[
+      {n:"Supino Reto na Máquina"},
+      {n:"Supino Reto no Smith"},
+      {n:"Crucifixo Máquina (Peck Deck)"}
+    ]},
+    {n:"Supino Inclinado com Halteres", kl:"kg/halter", d:"Empurrar no banco inclinado.", f:"Preencher a parte superior do peito.", subs:[
+      {n:"Supino Inclinado na Barra"},
+      {n:"Supino Inclinado no Smith"},
+      {n:"Supino Inclinado Máquina"},
+      {n:"Crucifixo Inclinado (Halteres)", kl:"kg/halter"}
+    ]},
+    {n:"Desenvolvimento Sentado", v:"Halteres", kl:"kg/halter", d:"Empurrar para o teto.", f:"Força e densidade na frente dos ombros.", subs:[
+      {n:"Desenvolvimento na Máquina"},
+      {n:"Desenvolvimento no Smith"},
+      {n:"Desenvolvimento Militar (Barra)"}
+    ]},
+    {n:"Elevação Lateral com Halteres", kl:"kg/halter", d:"Abrir os braços com peso.", f:"Alargar o chassi lateralmente.", subs:[
+      {n:"Elevação Lateral na Polia"},
+      {n:"Elevação Lateral na Máquina"}
+    ]},
+    {n:"Apoio / Flexão no Solo", bw:1, d:"Empurrar o próprio corpo.", f:"Queimar o que sobrou do peitoral e estabilizar os braços.", subs:[
+      {n:"Crossover na Polia"},
+      {n:"Crucifixo Máquina (Peck Deck)"},
+      {n:"Mergulho nas Paralelas", bw:1}
+    ]},
+    {n:"Tríceps na Polia", v:"Corda", d:"Extensão isolada no cabo.", f:"Esmagar e dar volume ao tríceps.", subs:[
+      {n:"Tríceps na Polia (Barra Reta/W)"},
+      {n:"Tríceps Testa (Barra W / Halteres)"},
+      {n:"Tríceps Francês (Halter / Polia)"}
+    ]}
+  ]},
+  C:{titulo:"Leg Day", short:"Pernas", sub:"Treino C · Inferiores", cor:"#10b981", ico:IC.tabC, ex:[
+    {n:"Agachamento Livre", f:"Força bruta e core.", subs:[
+      {n:"Agachamento no Smith"},
+      {n:"Agachamento Hack"},
+      {n:"Leg Press 45°"}
+    ]},
+    {n:"Afundo com Halteres", kl:"kg/halter", rl:"Reps/perna", f:"Simulação da passada unilateral.", subs:[
+      {n:"Agachamento Búlgaro", kl:"kg/halter", rl:"Reps/perna"},
+      {n:"Passada com Halteres", kl:"kg/halter", rl:"Reps/perna"},
+      {n:"Leg Press Unilateral", rl:"Reps/perna"}
+    ]},
+    {n:"Stiff", v:"Barra ou Halteres", d:"Movimento de dobradiça de quadril.", f:"Descida controlada, subida explosiva.", subs:[
+      {n:"Levantamento Terra Romeno (RDL)"},
+      {n:"Stiff no Smith"},
+      {n:"Elevação Pélvica"}
+    ]},
+    {n:"Cadeira Abdutora", f:"Estabilização do joelho para não \"cair\" na corrida.", subs:[
+      {n:"Abdução de Quadril na Polia", rl:"Reps/perna"},
+      {n:"Caminhada Lateral com Mini Band", bw:1}
+    ]},
+    {n:"Mesa ou Cadeira Flexora", f:"Isolamento final do motor traseiro.", subs:[
+      {n:"Flexora em Pé (Unilateral)", rl:"Reps/perna"},
+      {n:"Stiff com Halteres", kl:"kg/halter"}
+    ]},
+    {n:"Panturrilha em Pé no Aparelho", f:"Mola e amortecimento.", subs:[
+      {n:"Panturrilha Sentado (Sóleo)"},
+      {n:"Panturrilha no Leg Press"},
+      {n:"Panturrilha no Degrau (Livre)", bw:1}
+    ]}
+  ]}
+};
+const ORDER = ["A","B","C"];
+const KEY = "meus-treinos-v1";
+
+let S = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.cur && s.hist) return s; }catch(e){}
+  return {cur:{}, hist:[], rest:90, tab:"A"};
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+function lastSession(t){ for(let j=S.hist.length-1;j>=0;j--) if(S.hist[j].t===t) return S.hist[j]; return null; }
+function lastFor(t, name){
+  for(let j=S.hist.length-1;j>=0;j--){
+    const h=S.hist[j];
+    const e=h.ex.find(x=>x.n===name); if(e && e.sets.length) return {date:h.date, sets:e.sets};
+  }
+  return null;
+}
+function fresh(t, e){
+  const l = lastFor(t, e.n);
+  if(l) return {sets:l.sets.map(s=>({kg:s.kg, r:s.r, ok:false}))};
+  return {sets:[0,1,2].map(()=>({kg:"", r:"", ok:false}))};
+}
+function cur(t){
+  const T = TREINOS[t];
+  if(!S.cur[t]) S.cur[t] = {start:null, ex:{}};
+  T.ex.forEach(e=>{ if(!S.cur[t].ex[e.n]) S.cur[t].ex[e.n] = fresh(t,e); });
+  return S.cur[t];
+}
+function daysAgo(iso){
+  const a=new Date(iso); a.setHours(0,0,0,0); const b=new Date(); b.setHours(0,0,0,0);
+  const d=Math.round((b-a)/864e5);
+  return d===0?"hoje":d===1?"ontem":`${d}d`;
+}
+function fmtDate(iso){
+  return new Date(iso).toLocaleDateString("pt-BR",{weekday:"short", day:"2-digit", month:"2-digit"}).replace(".","");
+}
+function fmtSet(s){
+  if(s.kg!=="" && s.r!=="") return `${s.kg}kg × ${s.r}`;
+  if(s.r!=="") return `${s.r} reps`;
+  if(s.kg!=="") return `${s.kg}kg`;
+  return "—";
+}
+function nextTreino(){
+  if(!S.hist.length) return "A";
+  const l = S.hist[S.hist.length-1].t;
+  return ORDER[(ORDER.indexOf(l)+1)%ORDER.length];
+}
+
+/* ---------- render ---------- */
+function renderTabs(){
+  const nx = nextTreino();
+  $("hpill").querySelector("span").textContent = `Próximo: Treino ${nx}`;
+  $("tabs").innerHTML = ORDER.map(t=>{
+    const l = lastSession(t);
+    return `<button data-tab="${t}" style="--tc:${TREINOS[t].cor}" class="${S.tab===t?"on":""}">
+      ${nx===t?'<span class="dot" title="Próximo treino"></span>':""}
+      <span class="ico">${TREINOS[t].ico}</span>
+      <span class="tl">Treino ${t}</span>
+      <span class="td">${l?daysAgo(l.date):TREINOS[t].short}</span>
+    </button>`;
+  }).join("") + `<button data-tab="H" style="--tc:#f4f6fa" class="${S.tab==="H"?"on":""}">
+    <span class="ico">${IC.tabH}</span>
+    <span class="tl">Histórico</span>
+    <span class="td">${S.hist.length} sess.</span>
+  </button>`;
+}
+
+function renderTreino(t){
+  const T=TREINOS[t], c=cur(t);
+  document.documentElement.style.setProperty("--c", T.cor);
+  let total=0, done=0;
+  T.ex.forEach(e=>c.ex[e.n].sets.forEach(s=>{ total++; if(s.ok) done++; }));
+  const pct = total ? Math.round(done/total*100) : 0;
+  const ls = lastSession(t);
+
+  let h = `<section class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">${t==="C"?"Inferiores":"Superiores"}</span>
+          <h2>${T.titulo}</h2>
+          <p class="sub">${T.sub}</p>
+        </div>
+        <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
+      </div>
+      <div class="prog"><i style="width:${pct}%"></i></div>
+      <p class="meta">${IC.hist} ${ls?`Última sessão em ${fmtDate(ls.date)} (${daysAgo(ls.date)})`:"Nenhuma sessão registrada ainda"}</p>
+    </section>`;
+
+  T.ex.forEach((e,i)=>{
+    const ce=c.ex[e.n], ae=ce.sub || e, isSub=!!ce.sub, l=lastFor(t, ae.n);
+    const allOk = ce.sets.length && ce.sets.every(s=>s.ok);
+    h += `<article class="card ${allOk?"done":""}">
+      <div class="ch">
+        <span class="num">${allOk?IC.check:i+1}</span>
+        <div class="ch-body">
+          <div class="ch-top">
+            <h3>${esc(ae.n)}${!isSub && e.v?` <small>(${esc(e.v)})</small>`:""}</h3>
+            <button class="swap-btn" data-act="swap" data-n="${esc(e.n)}">${IC.swap} Trocar</button>
+          </div>
+          ${isSub?`<div class="sub-tag">Substituindo ${esc(e.n)} <button data-act="unswap" data-n="${esc(e.n)}">Voltar</button></div>`:""}
+          ${!isSub && e.d?`<p>${esc(e.d)}</p>`:""}
+          <p class="foco"><b>Foco:</b> ${esc(e.f)}</p>
+        </div>
+      </div>
+      ${l?`<div class="last">${IC.hist}<span>Anterior (${fmtDate(l.date)}): <b>${l.sets.map(fmtSet).join(" · ")}</b></span></div>`:""}
+      <div class="sets ${ae.bw?"bw":""}">
+        <div class="sh"><span>Série</span>${ae.bw?"":`<span>${ae.kl||"kg"}</span>`}<span>${ae.rl||"Reps"}</span><span></span></div>
+        ${ce.sets.map((s,k)=>`<div class="row ${s.ok?"ok":""}">
+          <span class="sn">${k+1}</span>
+          ${ae.bw?"":`<input inputmode="decimal" data-n="${esc(e.n)}" data-k="${k}" data-f="kg" value="${esc(s.kg)}" placeholder="—">`}
+          <input inputmode="numeric" data-n="${esc(e.n)}" data-k="${k}" data-f="r" value="${esc(s.r)}" placeholder="—">
+          <button class="chk" data-act="chk" data-n="${esc(e.n)}" data-k="${k}" aria-label="Marcar série">${IC.check}</button>
+        </div>`).join("")}
+      </div>
+      <div class="sa">
+        <button data-act="rm" data-n="${esc(e.n)}">${IC.minus} Série</button>
+        <button data-act="add" data-n="${esc(e.n)}">${IC.plus} Série</button>
+      </div>
+    </article>`;
+  });
+
+  const notifSup = ("Notification" in window);
+  const notifOn = notifSup && Notification.permission === "granted";
+  const notifDenied = notifSup && Notification.permission === "denied";
+  h += `<div class="rest">
+      <div class="rest-h"><span class="rhl">${IC.clock}<span>Descanso automático</span></span><span style="font-size:11px;color:var(--muted)">Som 3-2-1 + tela ativa</span></div>
+      <div class="chips">${[0,60,90,120,180].map(v=>`<button class="chip ${S.rest===v?"on":""}" data-act="rest" data-v="${v}">${v?v+"s":"Off"}</button>`).join("")}</div>
+      ${notifSup ? `<button class="notif-btn ${notifOn?"on":""}" data-act="notif">${IC.bell}<span>${notifOn?"Notificações do iPhone ativas":(notifDenied?"Notificações bloqueadas nos Ajustes":"Ativar alertas de notificação no iPhone")}</span></button>` : ""}
+    </div>
+    <button class="primary" data-act="fin">${IC.check} Finalizar treino (${done}/${total})</button>
+    <button class="ghost" data-act="reset">Desmarcar séries</button>`;
+  $("app").innerHTML = h;
+}
+
+function renderHist(){
+  document.documentElement.style.setProperty("--c", "#3b82f6");
+  const now = new Date();
+  const weekStart = new Date(now); weekStart.setHours(0,0,0,0); weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+  const monthCount = S.hist.filter(x=>{const d=new Date(x.date); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();}).length;
+  const weekCount = S.hist.filter(x=>new Date(x.date)>=weekStart).length;
+
+  let h = `<div class="stats">
+      <div class="stat"><b>${weekCount}</b><small>Esta semana</small></div>
+      <div class="stat"><b>${monthCount}</b><small>Este mês</small></div>
+      <div class="stat"><b>${S.hist.length}</b><small>Total</small></div>
+    </div><div class="sec-t">Sessões registradas</div>`;
+
+  if(!S.hist.length){
+    h += `<div class="empty">Nenhum treino finalizado ainda.<br>Marque as séries e toque em <b>Finalizar treino</b>.</div>`;
+  }
+  [...S.hist].reverse().forEach(x=>{
+    const T=TREINOS[x.t]||{titulo:x.t, cor:"#888"};
+    const nSets = x.ex.reduce((a,e)=>a+e.sets.length,0);
+    const vol = x.ex.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+(parseFloat(String(s.kg).replace(",","."))||0)*(parseInt(s.r)||0),0),0);
+    h += `<details class="h" style="--hc:${T.cor}">
+      <summary>
+        <div><b>${T.titulo}</b><small>${fmtDate(x.date)} · ${nSets} séries${x.dur?` · ${x.dur} min`:""}</small></div>
+        ${vol?`<span class="pill">${Math.round(vol).toLocaleString("pt-BR")} kg</span>`:""}
+      </summary>
+      <div class="hx">${x.ex.filter(e=>e.sets.length).map(e=>`<div><span>${esc(e.n)}</span><span>${e.sets.map(fmtSet).join(" · ")}</span></div>`).join("")}</div>
+      <button class="del" data-act="del" data-id="${x.id}">Apagar sessão</button>
+    </details>`;
+  });
+
+  h += `<div class="sec-t">Backup local</div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0">Os dados ficam salvos neste aparelho. Exporte periodicamente para manter uma cópia.</p>
+    <div class="tools">
+      <button data-act="export">${IC.dl} Exportar</button>
+      <label>${IC.ul} Importar<input type="file" id="imp" accept="application/json,.json" hidden></label>
+    </div>`;
+  $("app").innerHTML = h;
+}
+
+function render(){
+  renderTabs();
+  if(S.tab==="H") renderHist(); else renderTreino(S.tab);
+}
+
+/* ---------- trocar exercício (só hoje) ---------- */
+let swapSlot = null;
+function openSwapModal(origName){
+  const T = TREINOS[S.tab], e = T.ex.find(x=>x.n===origName);
+  if(!e) return;
+  swapSlot = origName;
+  const ce = cur(S.tab).ex[origName];
+  const curName = (ce.sub || e).n;
+  $("sm-sub").textContent = `Substituto para "${e.n}" apenas na sessão de hoje`;
+  const opts = [
+    {n:e.n, bw:e.bw, kl:e.kl, rl:e.rl, orig:true},
+    ...(e.subs || [])
+  ];
+  $("sm-list").innerHTML = opts.map((o, idx)=>{
+    const l = lastFor(S.tab, o.n);
+    const meta = o.orig ? "Original da ficha" : (o.bw ? "Peso do corpo" : (o.kl || "Com carga (kg)"));
+    return `<button class="sub-opt ${curName===o.n?"cur":""}" data-sidx="${idx}">
+      <div><b>${esc(o.n)}</b><small>${meta}${l?` · Última: ${l.sets.map(fmtSet).join(" · ")}`:""}</small></div>
+      ${curName===o.n?IC.check:""}
+    </button>`;
+  }).join("");
+  $("sm-custom").value = "";
+  $("sm-kg").checked = true;
+  $("swapModal").classList.remove("hidden");
+}
+function closeSwapModal(){ $("swapModal").classList.add("hidden"); swapSlot = null; }
+function applySwap(subObj){
+  if(!swapSlot) return;
+  const t = S.tab, ce = cur(t).ex[swapSlot];
+  if(!subObj){
+    delete ce.sub;
+    const orig = TREINOS[t].ex.find(x=>x.n===swapSlot);
+    const l = lastFor(t, orig.n);
+    ce.sets = l ? l.sets.map(s=>({kg:orig.bw?"":s.kg, r:s.r, ok:false})) : [0,1,2].map(()=>({kg:"", r:"", ok:false}));
+    toast(`Voltou para ${orig.n}`);
+  } else {
+    ce.sub = {n:subObj.n, bw:subObj.bw?1:0, kl:subObj.kl||"", rl:subObj.rl||""};
+    const l = lastFor(t, subObj.n);
+    ce.sets = l ? l.sets.map(s=>({kg:subObj.bw?"":s.kg, r:s.r, ok:false})) : [0,1,2].map(()=>({kg:"", r:"", ok:false}));
+    toast(`Trocado para ${subObj.n}`);
+  }
+  save(); closeSwapModal(); render();
+}
+
+$("sm-x").addEventListener("click", closeSwapModal);
+$("swapModal").addEventListener("click", ev=>{
+  if(ev.target.id==="swapModal") closeSwapModal();
+  const btn = ev.target.closest("[data-sidx]");
+  if(!btn || !swapSlot) return;
+  const idx = +btn.dataset.sidx;
+  if(idx === 0) return applySwap(null);
+  const e = TREINOS[S.tab].ex.find(x=>x.n===swapSlot);
+  const sub = (e.subs || [])[idx - 1];
+  if(sub) applySwap(sub);
+});
+$("sm-apply").addEventListener("click", ()=>{
+  const name = $("sm-custom").value.trim();
+  if(!name){ alert("Digite o nome do exercício."); return; }
+  applySwap({n:name, bw:$("sm-kg").checked ? 0 : 1});
+});
+
+/* ---------- eventos ---------- */
+$("tabs").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-tab]"); if(!b) return;
+  S.tab = b.dataset.tab; save(); render(); window.scrollTo({top:0});
+});
+
+$("app").addEventListener("input", ev=>{
+  const el = ev.target; if(!el.dataset.f) return;
+  const s = cur(S.tab).ex[el.dataset.n].sets[+el.dataset.k];
+  s[el.dataset.f] = el.value.trim(); save();
+});
+
+$("app").addEventListener("change", ev=>{
+  if(ev.target.id!=="imp") return;
+  const f = ev.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const d = JSON.parse(rd.result);
+      if(!d.hist || !d.cur) throw 0;
+      if(!confirm(`Importar backup com ${d.hist.length} sessões? Isso substitui os dados atuais.`)) return;
+      S = d; S.tab = "H"; save(); render(); toast("Backup importado");
+    }catch(e){ alert("Arquivo inválido."); }
+  };
+  rd.readAsText(f);
+});
+
+$("app").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-act]"); if(!b) return;
+  const act = b.dataset.act, t = S.tab;
+  if(act==="swap"){ openSwapModal(b.dataset.n); }
+  else if(act==="unswap"){ swapSlot = b.dataset.n; applySwap(null); }
+  else if(act==="chk"){
+    const c = cur(t), s = c.ex[b.dataset.n].sets[+b.dataset.k];
+    s.ok = !s.ok;
+    if(s.ok){ if(!c.start) c.start = Date.now(); if(S.rest) startTimer(S.rest); }
+    save(); render();
+  }
+  else if(act==="add"){
+    const sets = cur(t).ex[b.dataset.n].sets, l = sets[sets.length-1] || {kg:"", r:""};
+    sets.push({kg:l.kg, r:l.r, ok:false}); save(); render();
+  }
+  else if(act==="rm"){
+    const sets = cur(t).ex[b.dataset.n].sets; if(sets.length>1){ sets.pop(); save(); render(); }
+  }
+  else if(act==="rest"){ S.rest = +b.dataset.v; save(); render(); }
+  else if(act==="notif"){ requestNotif(); }
+  else if(act==="reset"){
+    if(!confirm("Desmarcar todas as séries deste treino?")) return;
+    const c = cur(t); Object.values(c.ex).forEach(e=>e.sets.forEach(s=>s.ok=false)); c.start=null; save(); render();
+  }
+  else if(act==="fin"){
+    const c = cur(t), T = TREINOS[t];
+    const ex = T.ex.map(e=>{
+      const ce = c.ex[e.n], ae = ce.sub || e;
+      return {n:ae.n, sets:ce.sets.filter(s=>s.ok).map(s=>({kg:ae.bw?"":s.kg, r:s.r}))};
+    });
+    const n = ex.reduce((a,e)=>a+e.sets.length,0);
+    if(!n){ alert("Marque pelo menos uma série antes de finalizar."); return; }
+    if(!confirm(`Finalizar ${T.titulo} com ${n} séries?`)) return;
+    const dur = c.start ? Math.max(1, Math.round((Date.now()-c.start)/60000)) : null;
+    S.hist.push({id:Date.now(), t, date:new Date().toISOString(), dur: dur && dur < 300 ? dur : null, ex});
+    delete S.cur[t]; stopTimer(); save(); render(); window.scrollTo({top:0});
+    toast("Treino salvo no histórico");
+  }
+  else if(act==="del"){
+    if(!confirm("Apagar esta sessão do histórico?")) return;
+    S.hist = S.hist.filter(x=>String(x.id)!==b.dataset.id); save(); render();
+  }
+  else if(act==="export"){
+    const blob = new Blob([JSON.stringify(S,null,2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `treinos-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Backup exportado");
+  }
+});
+
+/* ---------- timer + wake lock + alertas ---------- */
+let tEnd=0, tTotal=90, tInt=null, tHide=null, actx=null, wakeLock=null, lastBeep=0, swReg=null;
+
+async function acquireWake(){
+  try{ if("wakeLock" in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){}
+}
+function releaseWake(){
+  try{ if(wakeLock){ wakeLock.release(); wakeLock = null; } }catch(e){}
+}
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState==="visible" && tInt) acquireWake();
+});
+
+async function requestNotif(){
+  if(!("Notification" in window)) return;
+  if(Notification.permission === "granted"){ toast("Notificações já estão ativas"); return; }
+  if(Notification.permission === "denied"){ alert("As notificações estão bloqueadas. Ative em Ajustes > Notificações no iPhone."); return; }
+  try{
+    const res = await Notification.requestPermission();
+    render();
+    toast(res==="granted" ? "Notificações ativadas" : "Permissão não concedida");
+  }catch(e){}
+}
+function sendNotif(){
+  if(!("Notification" in window) || Notification.permission !== "granted") return;
+  const opts = {body:"Hora da próxima série!", icon:"icon-180.png", tag:"rest-timer", renotify:true};
+  try{
+    if(swReg && swReg.showNotification) swReg.showNotification("Descanso concluído", opts);
+    else new Notification("Descanso concluído", opts);
+  }catch(e){}
+}
+
+function beep(freq, dur, delay, vol){
+  if(!actx) return;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type="sine"; o.frequency.value=freq; o.connect(g); g.connect(actx.destination);
+  const t0 = actx.currentTime + delay;
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.start(t0); o.stop(t0 + dur);
+}
+function tickBeep(){ beep(660, 0.09, 0, 0.22); }
+function finishAlert(){
+  if(navigator.vibrate) navigator.vibrate([300,120,300,120,400]);
+  beep(880,  0.16, 0,    0.32);
+  beep(1100, 0.16, 0.18, 0.32);
+  beep(1320, 0.28, 0.36, 0.36);
+  sendNotif();
+}
+
+function startTimer(sec){
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){}
+  clearTimeout(tHide); clearInterval(tInt);
+  tTotal = sec; tEnd = Date.now() + sec * 1000; lastBeep = 99;
+  const box = $("timer");
+  box.classList.remove("hidden","alert");
+  $("tlbl").textContent = "Descanso · tela ativa";
+  $("tleft").classList.remove("warn");
+  acquireWake();
+  tInt = setInterval(tick, 200);
+  tick();
+}
+function stopTimer(){
+  clearInterval(tInt); clearTimeout(tHide); tInt=null;
+  $("timer").classList.add("hidden");
+  $("timer").classList.remove("alert");
+  releaseWake();
+}
+function tick(){
+  const ms = tEnd - Date.now();
+  const left = Math.ceil(ms / 1000);
+  if(left <= 0){
+    clearInterval(tInt); tInt = null;
+    $("tleft").textContent = "Bora!";
+    $("tleft").classList.remove("warn");
+    $("tlbl").textContent = "Descanso concluído";
+    $("tprog").style.width = "0%";
+    $("timer").classList.add("alert");
+    finishAlert();
+    toast("Descanso acabou! Próxima série");
+    releaseWake();
+    tHide = setTimeout(()=>{ $("timer").classList.add("hidden"); $("timer").classList.remove("alert"); }, 3500);
+    return;
+  }
+  if(left <= 3 && left < lastBeep){ lastBeep = left; tickBeep(); }
+  $("tleft").textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
+  $("tleft").classList.toggle("warn", left <= 3);
+  $("tprog").style.width = `${Math.max(0, Math.min(100, (ms / (tTotal * 1000)) * 100))}%`;
+}
+$("timer").addEventListener("click", ev=>{
+  const v = ev.target.dataset.t; if(!v) return;
+  if(v==="x") return stopTimer();
+  const delta = (+v)*1000;
+  tEnd += delta;
+  tTotal = Math.max(tTotal, Math.ceil((tEnd - Date.now()) / 1000));
+  if(!tInt){ $("timer").classList.remove("alert"); $("tlbl").textContent = "Descanso · tela ativa"; clearTimeout(tHide); tInt = setInterval(tick, 200); acquireWake(); }
+  tick();
+});
+
+let toastT;
+function toast(msg){
+  const el=$("toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"), 2200);
+}
+
+if(!S.tab) S.tab = nextTreino();
+render();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").then(r=>{ swReg = r; }).catch(()=>{}));
+}
+</script>
+</body>
+</html>
